@@ -39,6 +39,6 @@ La versión Release requiere un keystore propio configurado fuera del repositori
 
 ## Estado
 
-El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. No se ha probado en un teléfono ni con una impresora real. Las notificaciones push con la app cerrada no están configuradas (los avisos funcionan con la app abierta). Por lo mismo, la impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. No se publicó en Play Store.
+El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. No se ha probado en un teléfono ni con una impresora real. Los avisos con la app cerrada llegan por Firebase (`restaurant_push.dart`). La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. No se publicó en Play Store.
 
 Los conductores de restaurantes usan la app Express existente y sus pantallas actuales, con permiso `market`; no necesitan una aplicación de repartidor separada.
