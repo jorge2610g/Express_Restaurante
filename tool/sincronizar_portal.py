@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Trae a esta app las pantallas del portal web de comercios (jorge2610g/Expressdelivery).
+
+La web y la app son el mismo portal: lo que se cambia allá se trae con este script y no
+se edita a mano aquí.
+
+    python3 -I tool/sincronizar_portal.py /ruta/a/Expressdelivery            # copia
+    python3 -I tool/sincronizar_portal.py /ruta/a/Expressdelivery --revisar  # solo dice qué difiere
+
+Propios de esta app (no se copian): main.dart, map_provider.dart, restaurant_web_tools.dart,
+restaurant_print_link.dart, restaurant_location_provider.dart y restaurant_application_page.dart.
+"""
+import pathlib
+import re
+import sys
+
+IGUALES = """
+business_hours core/runtime_channel core/supabase_client design/express_skeleton
+design/express_tokens design/passenger_palette friendly_app_error live_rows
+marketplace_chat_attachments marketplace_merchant_catalogue marketplace_merchant_page
+marketplace_merchant_settlements marketplace_settlement_cards merchant_noun money_format
+restaurant_courier_live_map restaurant_courier_page restaurant_courier_profile
+restaurant_image_upload_field restaurant_location_picker restaurant_password
+restaurant_payments_page restaurant_portal_flags restaurant_portal_pages
+restaurant_print_link_io restaurant_print_link_types restaurant_printer
+restaurant_product_editor restaurant_receipt restaurant_shell restaurant_ui
+""".split()
+
+# Textos que en el teléfono dicen otra cosa.
+CAMBIOS = {
+    'restaurant_portal_pages': [("'Reporte descargado.'", "'Reporte copiado. Pégalo en una hoja de cálculo.'")],
+}
+
+# Del servicio de la app principal solo se traen las operaciones del comercio.
+METODOS = """
+userId runtimeChannel marketplaceMyMerchantAccess marketplaceMerchantOrders
+marketplaceOrderDetail marketplaceOrderReleaseState marketplaceOrderSettlementView
+marketplaceAcceptTransferOrder marketplaceSendOrderMessage marketplaceReviewTransfer
+marketplaceSetOrderStatus marketplaceMarkDriverPaid marketplaceSettleBalance
+marketplaceMerchantChangePayment marketplaceMerchantPaymentsGet marketplaceMerchantPaymentsSet
+marketplaceMerchantBankAccountUpsert marketplaceMerchantBankAccountDelete
+marketplaceMerchantSendBankAccount marketplaceMerchantQuickReplyUpsert
+marketplaceMerchantQuickReplyDelete marketplaceMerchantMpStatus _merchantMpCall
+marketplaceMerchantMpConnect marketplaceMerchantMpDisconnect marketplaceProductEditorSave
+marketplaceProductEditorGroupUpsert marketplaceProductEditorGroupDelete
+marketplaceProductEditorGroupsReorder marketplaceProductEditorSetRecommended marketplaceProductEditorGet
+marketplaceMerchantReleaseOrder marketplaceDriverSettlementCheck
+sendMessage supportMessages sendSupportMessage
+""".split()
+
+
+def metodo(texto, nombre):
+    m = re.search(r'\n  [A-Z][\w<>, ?]*? (?:get )?' + nombre + r'\b(?=[\s(=])', texto)
+    if not m:
+        sys.exit(f'No está el método {nombre} en express_service.dart')
+    j, nivel, comilla = m.end(), 0, None
+    while True:
+        c = texto[j]
+        if comilla:
+            if c == '\\':
+                j += 1
+            elif c == comilla:
+                comilla = None
+        elif texto[j:j + 2] == '//':
+            j = texto.index('\n', j)
+        elif c in '\'"':
+            comilla = c
+        elif c in '([{':
+            nivel += 1
+        elif c in ')]}':
+            nivel -= 1
+            if nivel == 0 and c == '}' and not re.match(r'\s*(\)|=>|async|\{)', texto[j + 1:]):
+                return texto[m.start() + 1:j + 1]
+        elif c == ';' and nivel == 0:
+            return texto[m.start() + 1:j + 1]
+        j += 1
+
+
+def bloque(texto, inicio):
+    i = texto.index(inicio)
+    return texto[i:texto.index('\n}', i) + 2]
+
+
+def servicio(origen):
+    t = (origen / 'services/express_service.dart').read_text()
+    return ("import 'package:supabase_flutter/supabase_flutter.dart';\n\n"
+            "import '../core/runtime_channel.dart';\nimport '../core/supabase_client.dart';\n\n"
+            "// Generado por tool/sincronizar_portal.py: solo las operaciones del comercio.\n"
+            "// La autorización la decide Supabase (RPC y RLS), no esta app.\n\n"
+            "Map<String, dynamic> _asRpcMap(dynamic row) =>\n"
+            "    row is Map ? Map<String, dynamic>.from(row) : <String, dynamic>{};\n\n"
+            + bloque(t, 'class MerchantMpException') + '\n\nclass ExpressService {\n'
+            + '\n\n'.join(metodo(t, n) for n in METODOS) + '\n}\n')
+
+
+def main():
+    revisar = '--revisar' in sys.argv
+    origen = pathlib.Path(sys.argv[1]) / 'lib'
+    destino = pathlib.Path(__file__).resolve().parent.parent / 'lib'
+    archivos = {}
+    for n in IGUALES:
+        t = (origen / f'{n}.dart').read_text()
+        for antes, ahora in CAMBIOS.get(n, []):
+            if antes not in t:
+                sys.exit(f'{n}: ya no está {antes}')
+            t = t.replace(antes, ahora)
+        archivos[f'{n}.dart'] = t
+    archivos['services/express_service.dart'] = servicio(origen)
+    distintos = [n for n, t in archivos.items()
+                 if not (destino / n).exists() or (destino / n).read_text() != t]
+    for n in distintos:
+        print('difiere' if revisar else 'copiado', n)
+        if not revisar:
+            (destino / n).parent.mkdir(parents=True, exist_ok=True)
+            (destino / n).write_text(archivos[n])
+    print(f'{len(archivos) - len(distintos)} de {len(archivos)} ya eran iguales')
+    sys.exit(1 if revisar and distintos else 0)
+
+
+main()

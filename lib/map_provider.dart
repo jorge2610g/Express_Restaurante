@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
@@ -303,6 +305,10 @@ class ExpressMapProvider {
     }
   }
 
+  /// En la web depende de la cuota de Mapbox; aquí la ruta por calles siempre se puede pedir.
+  static bool get canUseMapboxDirections => true;
+  static Future<void> initializeQuotaGuard() async {}
+
   static Future<ExpressMapRoute> drivingRoute({
     required LatLng from,
     required LatLng to,
@@ -542,4 +548,15 @@ bool isExpressPlaceholderAddress(Object? value) {
       text.contains('buscando direccion') ||
       text.contains('ajustando ubicación') ||
       text.contains('ajustando ubicacion');
+}
+
+/// Fondo de los mapas: las teselas de OpenStreetMap.
+class ExpressBaseTileLayer extends StatelessWidget {
+  const ExpressBaseTileLayer({super.key});
+
+  @override
+  Widget build(BuildContext context) => TileLayer(
+    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    userAgentPackageName: 'online.expressviajes',
+  );
 }

@@ -4,18 +4,27 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 
 ## Funciones
 
-- Registro con correo y contraseña o Google.
-- Solicitud de acceso con datos del restaurante y revisión de Express.
-- Detección opcional del país y la ciudad mediante la ubicación del dispositivo; ambos también se pueden elegir manualmente.
-- Búsqueda de dirección y ajuste del punto exacto en el mapa.
+- Ingreso con correo y contraseña, y «¿Olvidaste tu contraseña?». Igual que en la web, el ingreso con Google y el registro propio están apagados por el propietario (2026-12-20, `lib/restaurant_portal_flags.dart`): los comercios los crea el administrador.
+- **Impresión directa de la boleta** por Bluetooth, Wi-Fi o cable de red (puerto 9100) y cable USB: automática, preguntando o solo desde el pedido, en papel de 80 o 58 mm. Se configura en el botón de la impresora, arriba.
 - Selección entre los restaurantes vinculados a una cuenta aprobada.
-- Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos y mensajes con el cliente, productos y categorías, horarios, balance, reportes, reseñas, perfil y soporte.
+- Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos, productos con opciones y descuentos, categorías, horarios, balance, pagos, reportes, reseñas, perfil y soporte.
 - Locales que solo piden repartidor: **Solicitar repartidor** (dirección con sugerencias, ruta y delivery calculados por el sistema, cobro pedido + delivery con vuelto, o solo entregar sin cobro al cliente), **Mis solicitudes** con filtros por estado (en proceso, completadas, canceladas, sin repartidor) y un perfil simple (nombre, correo, costo del delivery y ubicación del local).
 - Avisos dentro de la app (mensaje y sonido del sistema) cuando llega un pedido o cambia el estado de una solicitud de repartidor, mientras la app está abierta.
 - Catálogo con fotos desde la galería, disponibilidad de productos y estado de apertura.
 - Liquidaciones semanales y envío de comprobantes.
 
 El Android application ID es `online.expressviajes.express_restaurante`, separado de `com.express.usuario1`. Las operaciones usan los RPC existentes; Supabase conserva la autorización por cuenta, comercio y entorno. No se copian secretos ni se crea otro backend.
+
+## Misma interfaz que la web
+
+Las pantallas son las del portal web. Se cambian en `jorge2610g/Expressdelivery` y se traen con:
+
+```sh
+python3 -I tool/sincronizar_portal.py /ruta/a/Expressdelivery            # copia
+python3 -I tool/sincronizar_portal.py /ruta/a/Expressdelivery --revisar  # dice qué difiere
+```
+
+No se editan aquí a mano. Los archivos propios de esta app están listados al inicio del script. La maqueta de las dos vistas está en `docs/maquetas/flujo-restaurante/` de Expressdelivery.
 
 ## Compilar y revisar
 
@@ -30,6 +39,6 @@ La versión Release requiere un keystore propio configurado fuera del repositori
 
 ## Estado
 
-La solicitud se completa después de crear e iniciar sesión en la cuenta. La ciudad determina qué requisitos documentales se muestran. La ubicación solo se usa si el usuario concede permiso; de lo contrario puede elegir país y ciudad, buscar la dirección o ajustar el marcador en el mapa. El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. No se ha probado en un dispositivo con una cuenta QA de comercio. Las notificaciones push con la app cerrada no están configuradas (los avisos funcionan con la app abierta). La impresión automática de comandas y la descarga de reportes son solo de la web; en el teléfono el reporte se copia al portapapeles. No se publicó en Play Store.
+El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. No se ha probado en un teléfono ni con una impresora real. Las notificaciones push con la app cerrada no están configuradas (los avisos funcionan con la app abierta). Por lo mismo, la impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. No se publicó en Play Store.
 
 Los conductores de restaurantes usan la app Express existente y sus pantallas actuales, con permiso `market`; no necesitan una aplicación de repartidor separada.
