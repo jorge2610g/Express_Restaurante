@@ -1,0 +1,63 @@
+name: Express Restaurante - firma y versión final
+
+# Se lanza al cambiar .github/release-request.json en main.
+# «certificado» crea la firma si no existe y entrega solo su certificado público.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-request.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: express-restaurante-release
+  cancel-in-progress: false
+
+env:
+  WORKER_URL: https://zgpijrznvaskgcmauwxx.supabase.co/functions/v1/merchant-build-worker
+
+jobs:
+  firma:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar la firma
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          OIDC="$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=supabase-merchant-build-worker" | jq -r .value)"
+          echo "::add-mask::$OIDC"
+          curl -fsS -X POST "$WORKER_URL" -H "Authorization: Bearer $OIDC" \
+            -H 'Content-Type: application/json' --data '{"action":"signing"}' -o "$RUNNER_TEMP/firma.json"
+          campo() { jq -er ".$1" "$RUNNER_TEMP/firma.json"; }
+          export PASS="$(campo store_password)"; echo "::add-mask::$PASS"
+          URL="$(campo url)"; echo "::add-mask::$URL"
+          ALIAS="$(campo alias)"; MODE="$(campo mode)"
+          LLAVE="$RUNNER_TEMP/subida.jks"
+          if [ "$MODE" = existing ]; then
+            curl -fsSL "$URL" -o "$LLAVE"
+          else
+            keytool -genkeypair -keystore "$LLAVE" -storetype PKCS12 -storepass:env PASS -keypass:env PASS \
+              -alias "$ALIAS" -keyalg RSA -keysize 4096 -validity 10950 -dname 'CN=Express Restaurante,O=Express'
+            curl -fsS -X PUT "$URL" -H 'Content-Type: application/octet-stream' --data-binary @"$LLAVE" -o /dev/null
+          fi
+          keytool -exportcert -rfc -keystore "$LLAVE" -storepass:env PASS -alias "$ALIAS" -file upload_certificate.pem
+          echo "Firma: $MODE"
+          keytool -printcert -file upload_certificate.pem | grep -E 'SHA1:|SHA256:|Owner'
+          rm -f "$LLAVE" "$RUNNER_TEMP/firma.json"
+          cat upload_certificate.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: certificado-de-subida
+          path: upload_certificate.pem
+          if-no-files-found: error
