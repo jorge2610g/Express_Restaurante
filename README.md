@@ -4,7 +4,7 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 
 ## Funciones
 
-- Ingreso con correo y contraseña, y «¿Olvidaste tu contraseña?». Igual que en la web, el ingreso con Google y el registro propio están apagados por el propietario (2026-12-20, `lib/restaurant_portal_flags.dart`): los comercios los crea el administrador.
+- Ingreso con correo y contraseña, y «¿Olvidaste tu contraseña?». Igual que en la web, también se entra con Google. No hay registro propio (`lib/restaurant_portal_flags.dart`): las cuentas las crea Express desde el panel de administración, y una cuenta sin acceso ve «Esta cuenta no tiene acceso de restaurante.»
 - **Impresión directa de la boleta** por Bluetooth, Wi-Fi o cable de red (puerto 9100) y cable USB: automática, preguntando o solo desde el pedido, en papel de 80 o 58 mm. Se configura en el botón de la impresora, arriba.
 - Selección entre los restaurantes vinculados a una cuenta aprobada.
 - Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos, productos con opciones y descuentos, categorías, horarios, balance, pagos, reportes, reseñas, perfil y soporte.
@@ -35,7 +35,7 @@ flutter test --no-pub
 flutter build apk --debug --target-platform android-arm64
 ```
 
-La versión Release requiere un keystore propio configurado fuera del repositorio. El acceso por enlace/OAuth usa `online.expressviajes.express_restaurante://login-callback/`; ese callback debe estar permitido en Auth de Supabase antes de habilitar esos métodos en un lanzamiento.
+La versión Release requiere un keystore propio configurado fuera del repositorio. El acceso por enlace/OAuth usa `online.expressviajes.express_restaurante://login-callback/`; ese callback debe estar permitido en Auth de Supabase antes de lanzar, porque el ingreso con Google está encendido.
 
 ## Estado
 
