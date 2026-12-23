@@ -16,6 +16,7 @@ import sys
 
 IGUALES = """
 business_hours core/runtime_channel core/supabase_client design/express_skeleton
+local_store_link restaurant_store_link
 design/express_tokens design/passenger_palette friendly_app_error live_rows
 marketplace_chat_attachments marketplace_merchant_catalogue marketplace_merchant_page
 marketplace_merchant_settlements marketplace_settlement_cards merchant_noun money_format
