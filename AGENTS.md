@@ -8,3 +8,6 @@
 - No activar servicios comerciales por zona ni cambiar pagos reales debido a una versión o build.
 - Antes de alterar el modelo, leer `docs/UNIFIED_ACCOUNT_ENVIRONMENT_HANDOFF_20261026.md` y el mismo archivo en `jorge2610g/Expressdelivery` y `jorge2610g/Adminexpress`.
 - No editar migraciones aplicadas ni eliminar historial. Usar migraciones nuevas y conservar compatibilidad hasta verificar clientes y backend.
+
+## Pantallas compartidas con la web
+- Las pantallas se cambian en `jorge2610g/Expressdelivery` y se traen con `tool/sincronizar_portal.py`; no se editan aquí a mano.
