@@ -7,9 +7,11 @@ import 'core/runtime_channel.dart';
 import 'core/supabase_client.dart';
 import 'design/express_skeleton.dart';
 import 'design/express_tokens.dart';
+import 'marketplace_merchant_page.dart';
 import 'restaurant_application_page.dart';
 import 'restaurant_password.dart';
 import 'restaurant_portal_flags.dart';
+import 'restaurant_push.dart';
 import 'restaurant_shell.dart';
 import 'services/express_service.dart';
 
@@ -342,6 +344,29 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
   void initState() {
     super.initState();
     _load();
+    restaurantPushOrder.addListener(_openPushOrder);
+  }
+
+  @override
+  void dispose() {
+    restaurantPushOrder.removeListener(_openPushOrder);
+    super.dispose();
+  }
+
+  /// Se tocó un aviso de mensaje, comprobante o cancelación: abre ese pedido.
+  void _openPushOrder() {
+    final order = restaurantPushOrder.value;
+    if (order == null) return;
+    restaurantPushOrder.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              MarketplaceMerchantOrderPage(service: service, orderId: order),
+        ),
+      );
+    });
   }
 
   void _load() {
@@ -367,6 +392,7 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
       }
       ExpressRuntimeChannel.applyResolvedEnvironment(environment);
       if (access.isNotEmpty) {
+        unawaited(restaurantPushStart());
         return {'access': access, 'application': null};
       }
       final raw = await supabase.rpc(
@@ -381,6 +407,7 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
   }
 
   Future<void> _logout() async {
+    await restaurantPushStop();
     await supabase.auth.signOut(scope: SignOutScope.local);
     ExpressRuntimeChannel.resetForSignedOutUser();
   }

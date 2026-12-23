@@ -39,6 +39,9 @@ jobs:
       - name: Run tests
         run: flutter test --no-pub
 
+      - name: Datos de Firebase
+        run: bash tool/firebase_config.sh
+
       - name: Build ARM64 debug APK
         run: flutter build apk --debug --no-pub --target-platform android-arm64
 

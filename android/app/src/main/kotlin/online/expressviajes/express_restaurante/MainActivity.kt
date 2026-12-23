@@ -5,15 +5,19 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var printer: ReceiptPrinter? = null
+    private var alarm: OrderAlarm? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         printer = ReceiptPrinter(this, flutterEngine.dartExecutor.binaryMessenger)
+        alarm = OrderAlarm(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         printer?.dispose()
         printer = null
+        alarm?.stop()
+        alarm = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
