@@ -26,3 +26,8 @@ void restaurantCleanUrl() {}
 
 /// Solo aplica a la web.
 void restaurantReturnToAdmin(String adminUrl) {}
+
+/// El QR solo se descarga en la web; en el teléfono se comparte el enlace.
+const bool restaurantCanDownload = false;
+
+void restaurantDownloadBytes(String filename, List<int> bytes, String mime) {}
