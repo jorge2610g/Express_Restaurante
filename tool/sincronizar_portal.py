@@ -8,7 +8,8 @@ se edita a mano aquí.
     python3 -I tool/sincronizar_portal.py /ruta/a/Expressdelivery --revisar  # solo dice qué difiere
 
 Propios de esta app (no se copian): main.dart, map_provider.dart, restaurant_web_tools.dart,
-restaurant_print_link.dart, restaurant_location_provider.dart y restaurant_application_page.dart.
+restaurant_print_link.dart, restaurant_location_provider.dart, restaurant_application_page.dart,
+restaurant_alarm_player.dart y restaurant_push.dart. Los sonidos se copian a android/app/src/main/res/raw.
 """
 import pathlib
 import re
@@ -24,7 +25,7 @@ restaurant_courier_live_map restaurant_courier_page restaurant_courier_profile
 restaurant_image_upload_field restaurant_location_picker restaurant_password
 restaurant_payments_page restaurant_portal_flags restaurant_portal_pages
 restaurant_print_link_io restaurant_print_link_types restaurant_printer
-restaurant_product_editor restaurant_receipt restaurant_shell restaurant_ui
+restaurant_product_editor restaurant_order_alarm marketplace_order_chat restaurant_receipt restaurant_shell restaurant_ui
 """.split()
 
 # Textos que en el teléfono dicen otra cosa.
@@ -37,7 +38,8 @@ METODOS = """
 userId runtimeChannel marketplaceMyMerchantAccess marketplaceMerchantOrders
 marketplaceOrderDetail marketplaceOrderReleaseState marketplaceOrderSettlementView
 marketplaceAcceptTransferOrder marketplaceSendOrderMessage marketplaceReviewTransfer
-marketplaceSetOrderStatus marketplaceMarkDriverPaid marketplaceSettleBalance
+marketplaceSetOrderStatus marketplaceMerchantAcceptOrder marketplaceMerchantCancelOrder
+marketplaceMerchantSetAutoAssign
 marketplaceMerchantChangePayment marketplaceMerchantPaymentsGet marketplaceMerchantPaymentsSet
 marketplaceMerchantBankAccountUpsert marketplaceMerchantBankAccountDelete
 marketplaceMerchantSendBankAccount marketplaceMerchantQuickReplyUpsert
@@ -45,7 +47,7 @@ marketplaceMerchantQuickReplyDelete marketplaceMerchantMpStatus _merchantMpCall
 marketplaceMerchantMpConnect marketplaceMerchantMpDisconnect marketplaceProductEditorSave
 marketplaceProductEditorGroupUpsert marketplaceProductEditorGroupDelete
 marketplaceProductEditorGroupsReorder marketplaceProductEditorSetRecommended marketplaceProductEditorGet
-marketplaceMerchantReleaseOrder marketplaceDriverSettlementCheck
+marketplaceDriverSettlementCheck
 sendMessage supportMessages sendSupportMessage
 """.split()
 
@@ -114,7 +116,17 @@ def main():
         if not revisar:
             (destino / n).parent.mkdir(parents=True, exist_ok=True)
             (destino / n).write_text(archivos[n])
-    print(f'{len(archivos) - len(distintos)} de {len(archivos)} ya eran iguales')
+    # Los sonidos de pedido: en Android van como recursos nativos, para que suenen también con la app cerrada.
+    crudos = destino.parent / 'android/app/src/main/res/raw'
+    for s in sorted((origen.parent / 'assets/sounds').glob('pedido_*.mp3')):
+        d = crudos / s.name
+        if not d.exists() or d.read_bytes() != s.read_bytes():
+            distintos.append(s.name)
+            print('difiere' if revisar else 'copiado', s.name)
+            if not revisar:
+                crudos.mkdir(parents=True, exist_ok=True)
+                d.write_bytes(s.read_bytes())
+    print(f'{len(archivos)} archivos revisados, {len(distintos)} distintos')
     sys.exit(1 if revisar and distintos else 0)
 
 

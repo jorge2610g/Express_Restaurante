@@ -154,38 +154,26 @@ class ExpressService {
         : <String, dynamic>{};
   }
 
-  Future<Map<String, dynamic>> marketplaceMarkDriverPaid(
-    String orderId, {
-    String? note,
-  }) async {
-    final row = await supabase.rpc(
-      'marketplace_mark_driver_paid',
-      params: {
-        'p_order_id': orderId,
-        'p_note': note,
-      },
-    );
-    return row is Map
-        ? Map<String, dynamic>.from(row)
-        : <String, dynamic>{};
+  Future<void> marketplaceMerchantAcceptOrder(String orderId) async {
+    await supabase.rpc('marketplace_merchant_accept_order_v1',
+        params: {'p_order_id': orderId});
   }
 
-  Future<Map<String, dynamic>> marketplaceSettleBalance({
+  Future<void> marketplaceMerchantCancelOrder({
     required String orderId,
-    required String balanceKey,
-    String? note,
+    required String reason,
   }) async {
-    final row = await supabase.rpc(
-      'marketplace_settle_balance',
-      params: {
-        'p_order_id': orderId,
-        'p_balance_key': balanceKey,
-        'p_note': note,
-      },
-    );
-    return row is Map
-        ? Map<String, dynamic>.from(row)
-        : <String, dynamic>{};
+    await supabase.rpc('marketplace_merchant_cancel_order_v1',
+        params: {'p_order_id': orderId, 'p_reason': reason});
+  }
+
+  Future<void> marketplaceMerchantSetAutoAssign(
+      String merchantId, bool on) async {
+    await supabase.rpc('marketplace_merchant_set_auto_assign_v1', params: {
+      'p_merchant_id': merchantId,
+      'p_on': on,
+      'p_channel': runtimeChannel,
+    });
   }
 
   Future<Map<String, dynamic>> marketplaceMerchantChangePayment({
@@ -446,19 +434,6 @@ class ExpressService {
     } catch (_) {
       return <String, dynamic>{'feature_enabled': false};
     }
-  }
-
-  Future<Map<String, dynamic>> marketplaceMerchantReleaseOrder({
-    required String orderId,
-    required String mode,
-  }) async {
-    final row = await supabase.rpc(
-      'marketplace_merchant_release_order_v1',
-      params: {'p_order_id': orderId, 'p_mode': mode},
-    );
-    return row is Map
-        ? Map<String, dynamic>.from(row)
-        : <String, dynamic>{};
   }
 
   Future<Map<String, dynamic>> marketplaceDriverSettlementCheck({

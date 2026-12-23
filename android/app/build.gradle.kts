@@ -10,13 +10,14 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "online.expressviajes.express_restaurante"
+        // El nombre con el que la app ya está en Google Play.
+        applicationId = "com.expressdelivery.restaurante"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,10 +30,19 @@ android {
         versionName = flutter.versionName
     }
 
+    // La firma la entrega el workflow oficial por variables; nunca está en este repositorio.
+    val keystore = System.getenv("RESTAURANTE_KEYSTORE")
+    if (keystore != null) {
+        signingConfigs.create("subida") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("RESTAURANTE_KEYSTORE_PASS")
+            keyAlias = System.getenv("RESTAURANTE_KEY_ALIAS")
+            keyPassword = System.getenv("RESTAURANTE_KEYSTORE_PASS")
+        }
+    }
     buildTypes {
         release {
-            // Release signing is configured only when a private merchant-app
-            // keystore is provisioned outside this repository.
+            signingConfig = signingConfigs.findByName("subida")
         }
     }
 }
@@ -45,4 +55,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
