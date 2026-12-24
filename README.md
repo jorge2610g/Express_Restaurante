@@ -9,11 +9,12 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 - Selección entre los restaurantes vinculados a una cuenta aprobada.
 - Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos, productos con opciones y descuentos, categorías, horarios, balance, pagos, reportes, reseñas, perfil y soporte.
 - Locales que solo piden repartidor: **Solicitar repartidor** (dirección con sugerencias, ruta y delivery calculados por el sistema, cobro pedido + delivery con vuelto, o solo entregar sin cobro al cliente), **Mis solicitudes** con filtros por estado (en proceso, completadas, canceladas, sin repartidor) y un perfil simple (nombre, correo, costo del delivery y ubicación del local).
-- Avisos dentro de la app (mensaje y sonido del sistema) cuando llega un pedido o cambia el estado de una solicitud de repartidor, mientras la app está abierta.
+- Pedido nuevo: tapa la pantalla y suena en bucle hasta aceptarlo, con seis sonidos para elegir. Con la app cerrada avisa por Firebase de pedidos, comprobantes, cancelaciones y mensajes del cliente.
+- Asignación de repartidor automática o manual, cancelar con motivo, y datos y chat del cliente en cada pedido.
 - Catálogo con fotos desde la galería, disponibilidad de productos y estado de apertura.
-- Liquidaciones semanales y envío de comprobantes.
+- Balance según el país: en Chile el local paga a la cuenta de Express y sube su comprobante; en Bolivia sube su QR y Express le paga cada lunes.
 
-El Android application ID es `online.expressviajes.express_restaurante`, separado de `com.express.usuario1`. Las operaciones usan los RPC existentes; Supabase conserva la autorización por cuenta, comercio y entorno. No se copian secretos ni se crea otro backend.
+El Android application ID es `com.expressdelivery.restaurante` (el de la ficha de Google Play), separado de `com.express.usuario1`. Las operaciones usan los RPC existentes; Supabase conserva la autorización por cuenta, comercio y entorno. No se copian secretos ni se crea otro backend.
 
 ## Misma interfaz que la web
 
@@ -35,10 +36,10 @@ flutter test --no-pub
 flutter build apk --debug --target-platform android-arm64
 ```
 
-La versión Release requiere un keystore propio configurado fuera del repositorio. El acceso por enlace/OAuth usa `online.expressviajes.express_restaurante://login-callback/`; ese callback debe estar permitido en Auth de Supabase antes de lanzar, porque el ingreso con Google está encendido.
+La versión firmada la compila `.github/workflows/android-release.yml` al cambiar `.github/release-request.json` en `main` (`accion`: `apk` para instalar a mano, `aab` para Google Play). Hay que subir a la vez la versión de `pubspec.yaml`. La firma se guarda fuera del repositorio (`merchant-build-worker` de Supabase). El acceso por enlace/OAuth usa `online.expressviajes.express_restaurante://login-callback/`; ese callback debe estar permitido en Auth de Supabase antes de lanzar, porque el ingreso con Google está encendido.
 
 ## Estado
 
-El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. No se ha probado en un teléfono ni con una impresora real. Los avisos con la app cerrada llegan por Firebase (`restaurant_push.dart`). La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. No se publicó en Play Store.
+El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Última versión: **2.0.3 (2003)**, 24 de diciembre de 2026, para instalar a mano. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. Todavía no se subió a Google Play: falta que Google acepte la clave de subida nueva y dar acceso a la cuenta que publica.
 
 Los conductores de restaurantes usan la app Express existente y sus pantallas actuales, con permiso `market`; no necesitan una aplicación de repartidor separada.
