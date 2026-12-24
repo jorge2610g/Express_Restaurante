@@ -40,6 +40,6 @@ La versión firmada la compila `.github/workflows/android-release.yml` al cambia
 
 ## Estado
 
-El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Última versión: **2.0.3 (2003)**, 24 de diciembre de 2026, para instalar a mano. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. Todavía no se subió a Google Play: falta que Google acepte la clave de subida nueva y dar acceso a la cuenta que publica.
+El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Última versión: **2.0.4 (2004)**, 24 de diciembre de 2026, para instalar a mano. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. Todavía no se subió a Google Play: falta que Google acepte la clave de subida nueva y dar acceso a la cuenta que publica.
 
 Los conductores de restaurantes usan la app Express existente y sus pantallas actuales, con permiso `market`; no necesitan una aplicación de repartidor separada.
