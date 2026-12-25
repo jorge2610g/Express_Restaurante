@@ -1,4 +1,4 @@
-name: Validate Express Restaurante Android
+name: Validate Express Aliados Android
 
 on:
   pull_request:

@@ -1,4 +1,4 @@
-# AGENTS.md — Express Restaurante
+# AGENTS.md — Express Aliados (antes Express Restaurante)
 
 ## DIRECTIVA PRIORITARIA DEL PROPIETARIO (2026-10-26): MISMO BACKEND, CONTEXTO POR CUENTA
 - Esta aplicación sigue siendo el producto Android del comercio; no es la app del repartidor ni reemplaza los flujos de Express.
