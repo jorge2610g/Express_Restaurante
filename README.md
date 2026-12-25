@@ -12,6 +12,7 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 - Al terminar una solicitud o un pedido, su detalle muestra la foto de la entrega que tomó el repartidor.
 - Empresas de envíos (categoría «Empresas de envíos»): tablero, **Nuevo envío**, **Mis envíos** con seguimiento, fotos al recoger y al entregar, enlace para el destinatario, direcciones de recogida y reportes.
 - Pedido nuevo: tapa la pantalla y suena en bucle hasta aceptarlo, con seis sonidos para elegir. Con la app cerrada avisa por Firebase de pedidos, comprobantes, cancelaciones y mensajes del cliente.
+- «Política de privacidad» y «Eliminar mi cuenta» en el ingreso y al pie del menú. La app no borra nada: explica qué se elimina y abre la página donde se pide.
 - Asignación de repartidor automática o manual, cancelar con motivo, y datos y chat del cliente en cada pedido.
 - Catálogo con fotos desde la galería, disponibilidad de productos y estado de apertura.
 - Balance según el país: en Chile el local paga a la cuenta de Express y sube su comprobante; en Bolivia sube su QR y Express le paga cada lunes.

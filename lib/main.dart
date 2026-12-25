@@ -7,6 +7,7 @@ import 'core/runtime_channel.dart';
 import 'core/supabase_client.dart';
 import 'design/express_tokens.dart';
 import 'marketplace_merchant_page.dart';
+import 'restaurant_account_links.dart';
 import 'restaurant_application_page.dart';
 import 'restaurant_password.dart';
 import 'restaurant_portal_flags.dart';
@@ -327,6 +328,8 @@ class _RestaurantLoginState extends State<RestaurantPortalLogin> {
                       padding: const EdgeInsets.all(7),
                       child: Text(feedback!, textAlign: TextAlign.center),
                     ),
+                  const SizedBox(height: 10),
+                  const MerchantAccountLinks(),
                 ],
               ),
             ),
