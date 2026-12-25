@@ -1,6 +1,6 @@
-# Express Restaurante
+# Express Aliados
 
-Aplicación Android independiente para que los restaurantes gestionen pedidos de Express. Comparte el backend Supabase y las pantallas de comercio del portal existente en `https://expressviajes.online/restaurantes/`.
+Aplicación Android independiente para que los restaurantes gestionen pedidos de Express. Comparte el backend Supabase y las pantallas de comercio del portal existente en `https://expressviajes.online/restaurantes/`. Hasta el 2026-12-25 se llamó Express Restaurante; el identificador, la firma y el repositorio no cambian.
 
 ## Funciones
 

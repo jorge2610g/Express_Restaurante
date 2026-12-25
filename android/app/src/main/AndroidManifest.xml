@@ -10,7 +10,7 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <application
-        android:label="Express Restaurante"
+        android:label="Express Aliados"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

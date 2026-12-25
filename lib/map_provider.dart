@@ -7,7 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
-// Proveedor de mapas reducido para Express Restaurante: búsqueda de direcciones, dirección de un
+// Proveedor de mapas reducido para Express Aliados: búsqueda de direcciones, dirección de un
 // punto y ruta. Mismas reglas que la app principal (Photon / Nominatim / OSRM), sin Mapbox ni
 // caché de teselas.
 
