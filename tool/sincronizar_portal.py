@@ -26,11 +26,14 @@ restaurant_image_upload_field restaurant_location_picker restaurant_password
 restaurant_payments_page restaurant_portal_flags restaurant_portal_pages
 restaurant_print_link_io restaurant_print_link_types restaurant_printer
 restaurant_product_editor restaurant_order_alarm marketplace_order_chat restaurant_receipt restaurant_shell restaurant_ui
+shipping_addresses_page shipping_controller shipping_data shipping_detail shipping_home_page
+shipping_list_page shipping_new_page shipping_profile_page shipping_reports_page shipping_widgets
 """.split()
 
 # Textos que en el teléfono dicen otra cosa.
 CAMBIOS = {
     'restaurant_portal_pages': [("'Reporte descargado.'", "'Reporte copiado. Pégalo en una hoja de cálculo.'")],
+    'shipping_reports_page': [("'Reporte descargado.'", "'Reporte copiado. Pégalo en una hoja de cálculo.'")],
 }
 
 # Del servicio de la app principal solo se traen las operaciones del comercio.

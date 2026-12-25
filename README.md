@@ -9,6 +9,8 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 - Selección entre los restaurantes vinculados a una cuenta aprobada.
 - Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos, productos con opciones y descuentos, categorías, horarios, balance, pagos, reportes, reseñas, perfil y soporte.
 - Locales que solo piden repartidor: **Solicitar repartidor** (dirección con sugerencias, ruta y delivery calculados por el sistema, cobro pedido + delivery con vuelto, o solo entregar sin cobro al cliente), **Mis solicitudes** con filtros por estado (en proceso, completadas, canceladas, sin repartidor) y un perfil simple (nombre, correo, costo del delivery y ubicación del local).
+- Al terminar una solicitud, «Ver detalles» muestra la foto de la entrega que tomó el repartidor.
+- Empresas de envíos (categoría «Empresas de envíos»): tablero, **Nuevo envío**, **Mis envíos** con seguimiento, fotos al recoger y al entregar, enlace para el destinatario, direcciones de recogida y reportes.
 - Pedido nuevo: tapa la pantalla y suena en bucle hasta aceptarlo, con seis sonidos para elegir. Con la app cerrada avisa por Firebase de pedidos, comprobantes, cancelaciones y mensajes del cliente.
 - Asignación de repartidor automática o manual, cancelar con motivo, y datos y chat del cliente en cada pedido.
 - Catálogo con fotos desde la galería, disponibilidad de productos y estado de apertura.
