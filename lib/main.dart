@@ -90,6 +90,11 @@ class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
   );
 }
 
+/// Google vuelve a esta página, que abre la app con [aliadosLoginScheme]. Un esquema
+/// con «_» no sirve: Supabase lo rechaza (manda a la web de pasajeros) y Dart no lo lee.
+const aliadosGoogleReturnUrl = 'https://expressviajes.online/aliados/entrar/';
+const aliadosLoginScheme = 'com.expressdelivery.restaurante';
+
 /// Aviso para la pantalla de acceso (cuenta rechazada). Se muestra una vez.
 String? _loginNotice;
 String? _takeLoginNotice() {
@@ -202,8 +207,7 @@ class _RestaurantLoginState extends State<RestaurantPortalLogin> {
     try {
       final started = await supabase.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo:
-            'online.expressviajes.express_restaurante://login-callback/',
+        redirectTo: aliadosGoogleReturnUrl,
         // Siempre deja elegir la cuenta: si una fue rechazada, se puede entrar con otra.
         queryParams: const {'prompt': 'select_account'},
       );

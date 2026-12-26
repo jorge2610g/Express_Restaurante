@@ -4,7 +4,7 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 
 ## Funciones
 
-- Ingreso con correo y contraseña, y «¿Olvidaste tu contraseña?». Igual que en la web, también se entra con Google. No hay registro propio (`lib/restaurant_portal_flags.dart`): las cuentas las crea Express desde el panel de administración, y una cuenta sin acceso ve «Esta cuenta no tiene acceso de restaurante.»
+- Ingreso con correo y contraseña, y «¿Olvidaste tu contraseña?». Igual que en la web, también se entra con Google. No hay registro propio (`lib/restaurant_portal_flags.dart`): las cuentas las crea Express desde el panel de administración, y una cuenta sin acceso ve «Este correo no está registrado como restaurante. Entra con otra cuenta o pide a Express que registre tu local.»
 - **Impresión directa de la boleta** por Bluetooth, Wi-Fi o cable de red (puerto 9100) y cable USB: automática, preguntando o solo desde el pedido, en papel de 80 o 58 mm. Se configura en el botón de la impresora, arriba.
 - Selección entre los restaurantes vinculados a una cuenta aprobada.
 - Portal completo del restaurante (mismo diseño y reglas que `https://expressviajes.online/restaurantes/`): inicio con resumen, pedidos, productos con opciones y descuentos, categorías, horarios, balance, pagos, reportes, reseñas, perfil y soporte.
