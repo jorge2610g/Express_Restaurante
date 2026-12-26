@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/runtime_channel.dart';
+import 'core/session_closed_guard.dart';
 import 'core/supabase_client.dart';
 import 'design/express_tokens.dart';
 import 'marketplace_merchant_page.dart';
@@ -23,6 +25,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: supabaseUrl,
     publishableKey: supabasePublishableKey,
+    httpClient: SessionClosedHttpClient(http.Client()),
   );
   runApp(const ExpressRestaurantPortal());
 }
@@ -36,10 +39,20 @@ class ExpressRestaurantPortal extends StatefulWidget {
 class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
   StreamSubscription<AuthState>? _sub;
   final _navKey = GlobalKey<NavigatorState>();
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   bool _loggedIn = supabase.auth.currentSession != null;
   @override
   void initState() {
     super.initState();
+    // Sesión cerrada desde el servidor: la app sale sola al ingreso, como la web.
+    SessionClosedGuard.instance.attach(
+      navigatorKey: _navKey,
+      messengerKey: _messengerKey,
+      beforeSignOut: const [restaurantPushStop, restaurantPushForget],
+      afterSignOut: [
+        () async => ExpressRuntimeChannel.resetForSignedOutUser(),
+      ],
+    );
     _sub = supabase.auth.onAuthStateChange.listen((event) {
       if (mounted)
         setState(() => _loggedIn = supabase.auth.currentSession != null);
@@ -57,6 +70,7 @@ class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
 
   @override
   void dispose() {
+    SessionClosedGuard.instance.detach();
     _sub?.cancel();
     super.dispose();
   }
@@ -64,6 +78,7 @@ class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     navigatorKey: _navKey,
+    scaffoldMessengerKey: _messengerKey,
     debugShowCheckedModeBanner: false,
     title: 'Express Aliados',
     // Misma paleta que la app (azul de marca sobre blanco); sin modo oscuro.

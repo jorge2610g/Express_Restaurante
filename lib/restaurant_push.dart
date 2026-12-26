@@ -142,3 +142,11 @@ Future<void> restaurantPushStop() async {
     await _notifications.cancelAll();
   } catch (_) {}
 }
+
+/// Con la sesión ya cerrada en el servidor no se puede dar de baja el aviso allá:
+/// se borra el token en el teléfono para que no sigan llegando pedidos del local.
+Future<void> restaurantPushForget() async {
+  if (!_ready) return;
+  await _notifications.cancelAll();
+  await FirebaseMessaging.instance.deleteToken();
+}
