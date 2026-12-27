@@ -23,3 +23,7 @@ Se genera el APK de cada app que toca el cambio, sin que tenga que nombrarlas, y
 
 ## Pantallas compartidas con la web
 - Las pantallas se cambian en `jorge2610g/Expressdelivery` y se traen con `tool/sincronizar_portal.py`; no se editan aquí a mano.
+
+## Mapa del código y skills (propietario, 2026-12-27)
+- **Consultar el mapa del código antes de cambiar algo.** Toda sesión usa la skill `mapa-codigo` (`python3 scripts/mapa_codigo/mapa.py buscar|ver|impacto …`) para ir al archivo concreto y ver qué puede dañarse, sin leer archivos enteros. Con `--todos` une Expressdelivery, Adminexpress y Express_Restaurante: usarlo al tocar la base de datos o una Edge Function. Es una guía: se confirma en el código. Graphify se instala solo al abrir una sesión en la nube (`.claude/hooks/session-start.sh`).
+- **Las skills del proyecto van en el repositorio**, en `.claude/skills/<nombre>/SKILL.md`: así las tienen todas las sesiones. Las de la cuenta del propietario ya llegan solas y no se copian aquí.
