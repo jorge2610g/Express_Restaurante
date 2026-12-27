@@ -9,7 +9,7 @@ import 'package:express_restaurante/services/express_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide isTrue;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Servicio de mentira: guarda lo que se le pidió.
 class _Service implements ExpressService {
