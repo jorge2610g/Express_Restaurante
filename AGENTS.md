@@ -11,8 +11,8 @@
 
 ## Regla del propietario: toda versión va a la prueba interna (2026-12-27)
 - Toda versión que se genere se sube a la prueba interna de Google Play. El APK para instalar a mano es solo un extra.
-- «Genera APK» es un solo paso: subir la versión en `pubspec.yaml` y cambiar `.github/release-request.json` en `main` con `accion: "aab"` y `notas` (1 a 500 caracteres, texto simple para Google Play). Se compilan el AAB y el APK, y el AAB sube solo desde `jorge2610g/Expressdelivery`, que revisa cada 5 minutos.
-- La subida automática solo toma lo lanzado por push a `main` (no con «Run workflow»). Si falla, se ve en «Subir Express Aliados a prueba interna» de Expressdelivery; `.github/play-restaurante-subir.json` queda como camino manual.
+- «Genera APK» es un solo paso: subir la versión en `pubspec.yaml` y cambiar `.github/release-request.json` en `main` con `accion: "aab"` y `notas` (1 a 500 caracteres, texto simple para Google Play). Se compilan el AAB y el APK; después, el paso normal para subirlo a la prueba interna es cambiar `.github/play-restaurante-subir.json` en `jorge2610g/Expressdelivery`. La revisión programada de ese repositorio es solo un respaldo, que GitHub atrasa horas.
+- La revisión programada solo toma lo lanzado por push a `main` (no con «Run workflow»). Si la subida falla, se ve en «Subir Express Aliados a prueba interna» de Expressdelivery.
 - Nunca Producción sin una orden aparte del propietario.
 
 ## «Genera APK» es un solo paso (propietario, 2026-12-27)
