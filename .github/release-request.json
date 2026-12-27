@@ -1,1 +1,1 @@
-{ "accion": "aab", "motivo": "Paquete firmado para la prueba interna de Google Play, versión 2.0.11+2011" }
+{ "accion": "aab", "motivo": "Versión 2.0.11+2011 para la prueba interna de Google Play", "notas": "Al cancelar un pedido pagado por Mercado Pago se muestra la devolución automática. Aviso más claro si no se puede comprobar la devolución. El día de corte lo elige Express." }
