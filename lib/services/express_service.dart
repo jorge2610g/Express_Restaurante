@@ -159,12 +159,18 @@ class ExpressService {
         params: {'p_order_id': orderId});
   }
 
-  Future<void> marketplaceMerchantCancelOrder({
+  Future<String?> marketplaceMerchantCancelOrder({
     required String orderId,
     required String reason,
+    String? refund,
   }) async {
-    await supabase.rpc('marketplace_merchant_cancel_order_v1',
-        params: {'p_order_id': orderId, 'p_reason': reason});
+    final row = await supabase.rpc('marketplace_merchant_cancel_order_v1',
+        params: {
+          'p_order_id': orderId,
+          'p_reason': reason,
+          if (refund != null) 'p_refund': refund,
+        });
+    return row is Map ? row['refund_status']?.toString() : null;
   }
 
   Future<void> marketplaceMerchantSetAutoAssign(
@@ -174,6 +180,12 @@ class ExpressService {
       'p_on': on,
       'p_channel': runtimeChannel,
     });
+  }
+
+  Future<Map<String, dynamic>> marketplaceOrderRefundView(String orderId) async {
+    final row = await supabase.rpc('marketplace_order_refund_view_v1',
+        params: {'p_order_id': orderId});
+    return Map<String, dynamic>.from(row as Map);
   }
 
   Future<Map<String, dynamic>> marketplaceMerchantChangePayment({

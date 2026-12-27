@@ -14,8 +14,9 @@ Aplicación Android independiente para que los restaurantes gestionen pedidos de
 - Pedido nuevo: tapa la pantalla y suena en bucle hasta aceptarlo, con seis sonidos para elegir. Con la app cerrada avisa por Firebase de pedidos, comprobantes, cancelaciones y mensajes del cliente.
 - «Política de privacidad» y «Eliminar mi cuenta» en el ingreso y al pie del menú. La app no borra nada: explica qué se elimina y abre la página donde se pide.
 - Asignación de repartidor automática o manual, cancelar con motivo, y datos y chat del cliente en cada pedido.
+- Al cancelar un pedido pagado por Mercado Pago muestra si la devolución es automática; con repartidor el local elige si reembolsa.
 - Catálogo con fotos desde la galería, disponibilidad de productos y estado de apertura.
-- Balance según el país: en Chile el local paga a la cuenta de Express y sube su comprobante; en Bolivia sube su QR y Express le paga cada lunes.
+- Balance según el país: en Chile el local paga a la cuenta de Express y sube su comprobante; en Bolivia sube su QR y Express le paga en cada corte (el día lo elige Express).
 
 El Android application ID es `com.expressdelivery.restaurante` (el de la ficha de Google Play), separado de `com.express.usuario1`. Las operaciones usan los RPC existentes; Supabase conserva la autorización por cuenta, comercio y entorno. No se copian secretos ni se crea otro backend.
 
@@ -43,6 +44,6 @@ La versión firmada la compila `.github/workflows/android-release.yml` al cambia
 
 ## Estado
 
-El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Última versión: **2.0.7 (2007)**, 25 de diciembre de 2026, para instalar a mano. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. Todavía no se subió a Google Play: falta que Google acepte la clave de subida nueva y dar acceso a la cuenta que publica.
+El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Versión de este código: **2.0.11 (2011)**, 27 de diciembre de 2026, APK para instalar a mano (se compila al unir en `main`). Muestra la devolución automática de Mercado Pago al cancelar y ya no pide devolver a mano cuando no se pudo comprobar, y usa el día de corte que elige Express; falta probarla en teléfono. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`. Todavía no se subió a Google Play: falta que Google acepte la clave de subida nueva y dar acceso a la cuenta que publica.
 
 Los conductores de restaurantes usan la app Express existente y sus pantallas actuales, con permiso `market`; no necesitan una aplicación de repartidor separada.
