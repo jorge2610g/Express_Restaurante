@@ -9,5 +9,10 @@
 - Antes de alterar el modelo, leer `docs/UNIFIED_ACCOUNT_ENVIRONMENT_HANDOFF_20261026.md` y el mismo archivo en `jorge2610g/Expressdelivery` y `jorge2610g/Adminexpress`.
 - No editar migraciones aplicadas ni eliminar historial. Usar migraciones nuevas y conservar compatibilidad hasta verificar clientes y backend.
 
+## Regla del propietario: toda versión va a la prueba interna (2026-12-27)
+- Toda versión que se genere se sube a la prueba interna de Google Play. El APK para instalar a mano es solo un extra.
+- Se pide el paquete con `accion: "aab"` en `.github/release-request.json` y, con la ejecución que lo firmó y su sha256, se sube desde `jorge2610g/Expressdelivery` con `.github/play-restaurante-subir.json`.
+- Nunca Producción sin una orden aparte del propietario.
+
 ## Pantallas compartidas con la web
 - Las pantallas se cambian en `jorge2610g/Expressdelivery` y se traen con `tool/sincronizar_portal.py`; no se editan aquí a mano.
