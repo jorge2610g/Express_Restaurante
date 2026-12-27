@@ -9,5 +9,17 @@
 - Antes de alterar el modelo, leer `docs/UNIFIED_ACCOUNT_ENVIRONMENT_HANDOFF_20261026.md` y el mismo archivo en `jorge2610g/Expressdelivery` y `jorge2610g/Adminexpress`.
 - No editar migraciones aplicadas ni eliminar historial. Usar migraciones nuevas y conservar compatibilidad hasta verificar clientes y backend.
 
+## Regla del propietario: toda versión va a la prueba interna (2026-12-27)
+- Toda versión que se genere se sube a la prueba interna de Google Play. El APK para instalar a mano es solo un extra.
+- «Genera APK» es un solo paso: subir la versión en `pubspec.yaml` y cambiar `.github/release-request.json` en `main` con `accion: "aab"` y `notas` (1 a 500 caracteres, texto simple para Google Play). Se compilan el AAB y el APK, y el AAB sube solo desde `jorge2610g/Expressdelivery`, que revisa cada 5 minutos.
+- La subida automática solo toma lo lanzado por push a `main` (no con «Run workflow»). Si falla, se ve en «Subir Express Aliados a prueba interna» de Expressdelivery; `.github/play-restaurante-subir.json` queda como camino manual.
+- Nunca Producción sin una orden aparte del propietario.
+
+## «Genera APK» es un solo paso (propietario, 2026-12-27)
+Se genera el APK de cada app que toca el cambio, sin que tenga que nombrarlas, y cada una llega sola a su destino:
+- Express (pasajeros y conductores) y Express Aliados (restaurantes): Prueba interna de Google Play.
+- Express Admin (Adminexpress): se ofrece como actualización dentro de la propia app, con `accion: "apk"` y novedades; no va a Google Play.
+- Producción, actualización crítica y avisos siguen exigiendo una orden aparte.
+
 ## Pantallas compartidas con la web
 - Las pantallas se cambian en `jorge2610g/Expressdelivery` y se traen con `tool/sincronizar_portal.py`; no se editan aquí a mano.
