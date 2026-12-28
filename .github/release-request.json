@@ -1,1 +1,1 @@
-{ "accion": "aab", "motivo": "Versión 2.0.12+2012 para la prueba interna de Google Play", "notas": "Crea productos completos de una vez: foto, descuento, variantes y extras. Ya puedes poner cierre a las 00:00 o de madrugada en Horarios." }
+{ "accion": "aab", "motivo": "Versión 2.0.13+2013 para la prueba interna de Google Play", "notas": "El estado del pago de cada pedido se lee siempre en español: por aceptar, pagado, reembolsado. Mejoras al cerrar la sesión." }

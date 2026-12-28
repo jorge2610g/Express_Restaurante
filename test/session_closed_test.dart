@@ -19,6 +19,7 @@ void main() {
       },
       ping: () async {},
       expired: () => const Stream<void>.empty(),
+      replaced: () => const Stream<void>.empty(),
     );
     final nav = GlobalKey<NavigatorState>();
     final messenger = GlobalKey<ScaffoldMessengerState>();
