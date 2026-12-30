@@ -42,6 +42,10 @@ flutter build apk --debug --target-platform android-arm64
 
 La versión firmada la compila `.github/workflows/android-release.yml` al cambiar `.github/release-request.json` en `main` con `accion: "aab"` y `notas` (texto para Google Play, hasta 500 caracteres). Genera el AAB y el APK (extra para instalar a mano). Después, el paso normal para subirlo a la prueba interna es cambiar `.github/play-restaurante-subir.json` en `jorge2610g/Expressdelivery`. La revisión programada de ese repositorio es solo un respaldo, que GitHub atrasa horas. Producción exige una orden aparte. Cada versión nueva lleva un número que no se haya usado en Play, en `pubspec.yaml`. La firma se guarda fuera del repositorio (`merchant-build-worker` de Supabase). El acceso por enlace/OAuth usa `online.expressviajes.express_restaurante://login-callback/`; ese callback debe estar permitido en Auth de Supabase antes de lanzar, porque el ingreso con Google está encendido.
 
+## iPhone
+
+Programada en `ios/`, sin publicar y sin probar en un teléfono. Cómo compilar, pasos pendientes y límites en [`docs/IOS.md`](docs/IOS.md).
+
 ## Estado
 
 El análisis, las pruebas y la compilación de Android se ejecutan en GitHub Actions para cada cambio. Versión de este código: **2.0.13 (2013)**, 28 de diciembre de 2026, para la prueba interna de Google Play. «Nuevo producto» abre el editor completo (foto, descuento, variantes y extras) y los horarios pueden cerrar a las 00:00 o de madrugada; falta probarlo en teléfono. Falta probar en teléfono los avisos con la app cerrada (`restaurant_push.dart`) y la impresión con una impresora real. La impresión automática necesita la app abierta. En el teléfono el reporte se copia al portapapeles. La impresión nativa está en `ReceiptPrinter.kt` (canal `express/printer`); la de red, en `restaurant_print_link_io.dart`.

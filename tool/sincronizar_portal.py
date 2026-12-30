@@ -9,14 +9,17 @@ se edita a mano aquí.
 
 Propios de esta app (no se copian): main.dart, map_provider.dart, restaurant_web_tools.dart,
 restaurant_print_link.dart, restaurant_location_provider.dart, restaurant_application_page.dart,
-restaurant_alarm_player.dart y restaurant_push.dart. Los sonidos se copian a android/app/src/main/res/raw.
+restaurant_alarm_player.dart, restaurant_apple_login.dart y restaurant_push.dart. Los sonidos se
+copian a android/app/src/main/res/raw y se convierten con ffmpeg a ios/Runner/Sounds (.caf).
 """
+import hashlib
 import pathlib
 import re
+import subprocess
 import sys
 
 IGUALES = """
-business_hours core/runtime_channel core/session_closed_guard core/supabase_client design/express_skeleton
+auth_apple_nonce business_hours core/runtime_channel core/session_closed_guard core/supabase_client design/express_skeleton
 local_store_link restaurant_account_links restaurant_store_link
 design/express_tokens design/passenger_palette friendly_app_error live_rows
 marketplace_chat_attachments marketplace_merchant_catalogue marketplace_merchant_page
@@ -99,6 +102,34 @@ def servicio(origen):
             + '\n\n'.join(metodo(t, n) for n in METODOS) + '\n}\n')
 
 
+def sonidos_ios(origen, ios, revisar):
+    """Los mismos sonidos para iPhone, en .caf (la alarma y el aviso con la app cerrada).
+
+    La conversión cambia según la versión de ffmpeg: se compara la huella del mp3 de origen.
+    """
+    carpeta = ios / 'Runner/Sounds'
+    lista = carpeta / 'origen.sha256'
+    antes = dict(reversed(l.split()) for l in lista.read_text().splitlines()) if lista.exists() else {}
+    proyecto = ios / 'Runner.xcodeproj/project.pbxproj'
+    proyecto = proyecto.read_text() if proyecto.exists() else ''
+    ahora, distintos = {}, []
+    for s in sorted(origen.glob('pedido_*.mp3')):
+        caf = carpeta / f'{s.stem}.caf'
+        ahora[s.name] = hashlib.sha256(s.read_bytes()).hexdigest()
+        if not caf.exists() or antes.get(s.name) != ahora[s.name]:
+            distintos.append(caf.name)
+            print('difiere' if revisar else 'convertido', caf.name)
+            if not revisar:
+                carpeta.mkdir(parents=True, exist_ok=True)
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(s), '-map_metadata', '-1',
+                                '-ac', '1', '-c:a', 'adpcm_ima_qt', str(caf)], check=True)
+        if f'Sounds/{caf.name}' not in proyecto:
+            print('AVISO: falta agregar', caf.name, 'al proyecto de Xcode (ios/Runner/Sounds)')
+    if not revisar:
+        lista.write_text(''.join(f'{h}  {n}\n' for n, h in ahora.items()))
+    return distintos
+
+
 def main():
     revisar = '--revisar' in sys.argv
     origen = pathlib.Path(sys.argv[1]) / 'lib'
@@ -129,6 +160,7 @@ def main():
             if not revisar:
                 crudos.mkdir(parents=True, exist_ok=True)
                 d.write_bytes(s.read_bytes())
+    distintos += sonidos_ios(origen.parent / 'assets/sounds', destino.parent / 'ios', revisar)
     print(f'{len(archivos)} archivos revisados, {len(distintos)} distintos')
     sys.exit(1 if revisar and distintos else 0)
 

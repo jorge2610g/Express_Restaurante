@@ -9,15 +9,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/supabase_client.dart';
 import 'restaurant_alarm_player.dart';
+import 'restaurant_apple_login.dart' show restaurantOnIos;
 import 'restaurant_order_alarm.dart';
 
-// Avisos con la app cerrada. El servidor manda solo datos (función merchant-push) y aquí se arma el
-// aviso con el sonido elegido por el local; el de pedido nuevo se repite hasta atenderlo.
+// Avisos con la app cerrada. En Android el servidor manda solo datos (función merchant-push) y aquí
+// se arma el aviso con el sonido elegido por el local; el de pedido nuevo se repite hasta atenderlo.
+// En iPhone el aviso llega visible y armado desde el servidor: aquí no se arma otro.
 
 final _notifications = FlutterLocalNotificationsPlugin();
 String? _token;
 StreamSubscription<String>? _refresh;
 bool _ready = false;
+// Solo iPhone: el token de Apple puede tardar; se reintenta al volver a la app.
+bool _wanted = false, _starting = false;
 
 /// Pedido que se tocó en un aviso y todavía no se abrió.
 final ValueNotifier<String?> restaurantPushOrder = ValueNotifier(null);
@@ -32,6 +36,25 @@ int restaurantPushId(String orderId, String kind) {
   return hash;
 }
 
+/// Datos públicos de Firebase para iPhone. Los pone tool/firebase_config.sh al compilar;
+/// sin ellos la app funciona sin avisos.
+@visibleForTesting
+FirebaseOptions? restaurantIosFirebaseOptions({
+  String apiKey = const String.fromEnvironment('IOS_FIREBASE_API_KEY'),
+  String appId = const String.fromEnvironment('IOS_FIREBASE_APP_ID'),
+  String senderId = const String.fromEnvironment('IOS_FIREBASE_MESSAGING_SENDER_ID'),
+  String projectId = const String.fromEnvironment('IOS_FIREBASE_PROJECT_ID'),
+}) {
+  if (apiKey.isEmpty || appId.isEmpty || senderId.isEmpty || projectId.isEmpty) return null;
+  return FirebaseOptions(
+    apiKey: apiKey,
+    appId: appId,
+    messagingSenderId: senderId,
+    projectId: projectId,
+    iosBundleId: 'com.expressdelivery.restaurante',
+  );
+}
+
 @pragma('vm:entry-point')
 Future<void> restaurantPushBackground(RemoteMessage message) async {
   await _initNotifications();
@@ -40,7 +63,15 @@ Future<void> restaurantPushBackground(RemoteMessage message) async {
 
 Future<void> _initNotifications({void Function(NotificationResponse)? onTap}) =>
     _notifications.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_aviso')),
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_aviso'),
+        // El permiso se pide después, con la cuenta del local ya validada.
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
       onDidReceiveNotificationResponse: onTap,
     );
 
@@ -82,44 +113,98 @@ Future<void> _show(Map<String, dynamic> data) async {
     id: restaurantPushId(order, kind),
     title: data['title']?.toString(),
     body: data['body']?.toString(),
-    notificationDetails: NotificationDetails(android: details),
+    notificationDetails: NotificationDetails(android: details, iOS: const DarwinNotificationDetails()),
     payload: '$kind:$order',
   );
 }
 
 void _tapped(String? payload) {
   final parts = (payload ?? '').split(':');
-  // El pedido nuevo ya tapa el portal con «¡Pedido nuevo!»; lo demás abre su pedido.
-  if (parts.length == 2 && parts[0] != 'new') restaurantPushOrder.value = parts[1];
+  if (parts.length == 2) restaurantPushTapped(parts[0], parts[1]);
+}
+
+/// Tocaron un aviso. El pedido nuevo ya tapa el portal con «¡Pedido nuevo!»; lo demás abre su pedido.
+@visibleForTesting
+void restaurantPushTapped(Object? kind, Object? order) {
+  final id = order?.toString() ?? '';
+  if (id.isEmpty || kind == null || kind == 'new' || kind == 'close') return;
+  restaurantPushOrder.value = id;
+}
+
+void _opened(RemoteMessage message) => restaurantPushTapped(message.data['kind'], message.data['order_id']);
+
+/// Solo iPhone: el aviso lo arma el servidor con un nombre de sonido fijo; aquí se le pone
+/// detrás el que eligió el local.
+Future<void> _syncPushSound() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString('restaurant_sound_kind');
+  final sound = restaurantAlarmSounds.firstWhere((s) => s.$1 == saved, orElse: () => restaurantAlarmSounds.first);
+  restaurantAlarmNotificationSound((prefs.getBool('restaurant_sound') ?? true) ? sound.$1 : null);
 }
 
 /// Se llama con la cuenta del local ya validada. Nunca impide usar la app.
 Future<void> restaurantPushStart() async {
+  if (_starting) return;
+  _starting = true;
   try {
+    final ios = restaurantOnIos;
     if (!_ready) {
-      await Firebase.initializeApp();
+      final options = ios ? restaurantIosFirebaseOptions() : null;
+      if (ios && options == null) return;
+      await Firebase.initializeApp(options: options);
       await _initNotifications(onTap: (r) => _tapped(r.payload));
       final launch = await _notifications.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) _tapped(launch!.notificationResponse?.payload);
-      FirebaseMessaging.onBackgroundMessage(restaurantPushBackground);
+      if (ios) {
+        // El aviso del servidor se toca con la app en segundo plano o cerrada.
+        FirebaseMessaging.onMessageOpenedApp.listen(_opened);
+        final initial = await FirebaseMessaging.instance.getInitialMessage();
+        if (initial != null) _opened(initial);
+      } else {
+        FirebaseMessaging.onBackgroundMessage(restaurantPushBackground);
+      }
       // Con la app a la vista, el pedido nuevo ya sale en pantalla y suena desde ahí.
       FirebaseMessaging.onMessage.listen((m) {
         if (m.data['kind'] != 'new') unawaited(_show(m.data));
       });
-      AppLifecycleListener(onResume: () => unawaited(_notifications.cancelAll()));
+      AppLifecycleListener(
+        onInactive: ios ? () => unawaited(_syncPushSound()) : null,
+        onResume: () {
+          unawaited(_notifications.cancelAll());
+          if (ios && _wanted && _token == null) unawaited(restaurantPushStart());
+        },
+      );
       _ready = true;
     }
+    _wanted = true;
     await _notifications.cancelAll();
-    final allowed = await _notifications
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+    final bool allowed;
+    if (ios) {
+      await _syncPushSound();
+      final status = (await FirebaseMessaging.instance.requestPermission()).authorizationStatus;
+      allowed = status == AuthorizationStatus.authorized || status == AuthorizationStatus.provisional;
+      // Sin el token de Apple, Firebase no puede dar el suyo.
+      var apns = await FirebaseMessaging.instance.getAPNSToken();
+      for (var i = 0; apns == null && i < 10; i++) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        apns = await FirebaseMessaging.instance.getAPNSToken();
+      }
+      if (apns == null) return;
+    } else {
+      allowed = await _notifications
+              .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission() ??
+          false;
+    }
     final token = await FirebaseMessaging.instance.getToken();
     if (token == null) return;
     await _register(token);
-    restaurantAlarmByNotification = allowed ?? false;
+    restaurantAlarmByNotification = allowed;
     _refresh ??= FirebaseMessaging.instance.onTokenRefresh.listen((t) => unawaited(_register(t).catchError((_) {})));
   } catch (e) {
     debugPrint('Avisos no disponibles: $e');
+  } finally {
+    _starting = false;
   }
 }
 
@@ -130,6 +215,7 @@ Future<void> _register(String token) async {
 
 /// Antes de cerrar sesión: este teléfono deja de recibir avisos del local.
 Future<void> restaurantPushStop() async {
+  _wanted = false;
   restaurantAlarmStop();
   restaurantAlarmByNotification = false;
   await _refresh?.cancel();
@@ -146,6 +232,7 @@ Future<void> restaurantPushStop() async {
 /// Con la sesión ya cerrada en el servidor no se puede dar de baja el aviso allá:
 /// se borra el token en el teléfono para que no sigan llegando pedidos del local.
 Future<void> restaurantPushForget() async {
+  _wanted = false;
   if (!_ready) return;
   await _notifications.cancelAll();
   await FirebaseMessaging.instance.deleteToken();

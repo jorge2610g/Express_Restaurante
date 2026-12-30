@@ -43,6 +43,9 @@ dependencies:
   qr_flutter: ^4.1.0
   url_launcher: ^6.3.2
   firebase_core: 4.15.0
+  # Inicio con Apple (solo iPhone): App Store lo exige junto a Google.
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.6
   firebase_messaging: 16.7.0
   flutter_local_notifications: 20.1.0
 

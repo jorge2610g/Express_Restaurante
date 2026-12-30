@@ -22,6 +22,7 @@ Se genera el APK de cada app que toca el cambio, sin que tenga que nombrarlas, y
 - Producción, actualización crítica y avisos siguen exigiendo una orden aparte.
 
 ## Pantallas compartidas con la web
+- iPhone: el proyecto `ios/` se edita aquí (no se regenera); ver `docs/IOS.md`.
 - Las pantallas se cambian en `jorge2610g/Expressdelivery` y se traen con `tool/sincronizar_portal.py`; no se editan aquí a mano.
 
 ## Mapa del código y skills (propietario, 2026-12-27)
