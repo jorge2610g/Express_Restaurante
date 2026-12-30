@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core/runtime_channel.dart';
 import 'core/session_closed_guard.dart';
@@ -10,6 +11,7 @@ import 'core/supabase_client.dart';
 import 'design/express_tokens.dart';
 import 'marketplace_merchant_page.dart';
 import 'restaurant_account_links.dart';
+import 'restaurant_apple_login.dart';
 import 'restaurant_application_page.dart';
 import 'restaurant_password.dart';
 import 'restaurant_portal_flags.dart';
@@ -18,7 +20,7 @@ import 'restaurant_shell.dart';
 import 'restaurant_ui.dart';
 import 'services/express_service.dart';
 
-/// App Android del comercio: las mismas pantallas del portal web
+/// App del comercio (Android y iPhone): las mismas pantallas del portal web
 /// (https://expressviajes.online/restaurantes/), traídas con tool/sincronizar_portal.py.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,6 +58,10 @@ class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
     _sub = supabase.auth.onAuthStateChange.listen((event) {
       if (mounted)
         setState(() => _loggedIn = supabase.auth.currentSession != null);
+      // En iPhone Google se abre dentro de la app: al volver hay que cerrar esa ventana.
+      if (event.event == AuthChangeEvent.signedIn && restaurantOnIos) {
+        unawaited(closeInAppWebView().catchError((_) {}));
+      }
       // Enlace de «¿Olvidaste tu contraseña?»: pide fijar la nueva contraseña.
       if (event.event == AuthChangeEvent.passwordRecovery) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -94,6 +100,12 @@ class _RestaurantPortalState extends State<ExpressRestaurantPortal> {
 /// con «_» no sirve: Supabase lo rechaza (manda a la web de pasajeros) y Dart no lo lee.
 const aliadosGoogleReturnUrl = 'https://expressviajes.online/aliados/entrar/';
 const aliadosLoginScheme = 'com.expressdelivery.restaurante';
+
+/// La página intermedia solo sabe abrir la app Android: en iPhone Supabase vuelve
+/// directo al esquema de la app (debe estar en las Redirect URLs de Auth).
+String get aliadosGoogleRedirect => restaurantOnIos
+    ? '$aliadosLoginScheme://login-callback/'
+    : aliadosGoogleReturnUrl;
 
 /// Aviso para la pantalla de acceso (cuenta rechazada). Se muestra una vez.
 String? _loginNotice;
@@ -207,7 +219,7 @@ class _RestaurantLoginState extends State<RestaurantPortalLogin> {
     try {
       final started = await supabase.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: aliadosGoogleReturnUrl,
+        redirectTo: aliadosGoogleRedirect,
         // Siempre deja elegir la cuenta: si una fue rechazada, se puede entrar con otra.
         queryParams: const {'prompt': 'select_account'},
       );
@@ -226,6 +238,20 @@ class _RestaurantLoginState extends State<RestaurantPortalLogin> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> _appleLogin() async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      feedback = null;
+    });
+    final notice = await restaurantSignInWithApple();
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      feedback = notice;
+    });
   }
 
   @override
@@ -319,6 +345,10 @@ class _RestaurantLoginState extends State<RestaurantPortalLogin> {
                       icon: const Icon(Icons.account_circle_outlined),
                       label: const Text('Ingresar con Google'),
                     ),
+                    if (restaurantOnIos) ...[
+                      const SizedBox(height: 12),
+                      RestaurantAppleButton(onPressed: busy ? null : _appleLogin),
+                    ],
                   ],
                   if (kMerchantSelfSignupEnabled) ...[
                     const SizedBox(height: 8),

@@ -18,7 +18,7 @@ void main() {
       ),
     );
     final source = File('lib/main.dart').readAsStringSync();
-    expect(source, contains('redirectTo: aliadosGoogleReturnUrl'));
+    expect(source, contains('redirectTo: aliadosGoogleRedirect'));
     expect(
       aliadosGoogleReturnUrl,
       'https://expressviajes.online/aliados/entrar/',

@@ -1,0 +1,116 @@
+name: Express Aliados - iPhone
+
+# En cada PR que toca iOS o las dependencias: compila en macOS sin firmar y sin secretos.
+# A mano (workflow_dispatch) además firma y exporta el IPA si están los secretos de App Store
+# Connect; solo lo sube a TestFlight con subir_testflight (orden expresa del propietario).
+on:
+  pull_request:
+    paths: ['ios/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/build-ios.yml']
+  workflow_dispatch:
+    inputs:
+      subir_testflight:
+        description: 'Subir a TestFlight (solo con orden del propietario)'
+        type: boolean
+        default: false
+      build_number:
+        description: 'Número de build de iOS (TestFlight exige uno nuevo en cada subida). Vacío = el de pubspec.yaml'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: express-aliados-ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    name: Compilar sin firma
+    if: github.event_name == 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: '3.47.8'
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign --no-pub
+
+  firmar:
+    name: Firmar y exportar el IPA
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: '3.47.8'
+          cache: true
+      - name: Revisar la app
+        run: |
+          flutter pub get
+          flutter analyze --no-pub --no-fatal-infos
+          flutter test --no-pub
+      - name: Datos de Firebase
+        run: bash tool/firebase_config.sh ios
+      - name: Compilar sin firma
+        run: |
+          set -euo pipefail
+          ARGS=()
+          if [ -n "$BUILD_NUMBER" ]; then ARGS=(--build-number="$BUILD_NUMBER"); fi
+          flutter build ios --release --no-codesign --no-pub \
+            --dart-define-from-file=ios/Flutter/firebase_ios.json ${ARGS[@]+"${ARGS[@]}"}
+      - name: Archivar, exportar y subir
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          SUBIR: ${{ inputs.subir_testflight }}
+        run: |
+          set -euo pipefail
+          for name in APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::notice::Falta el secreto $name: no se firma ni se sube nada."
+              [ "$SUBIR" != true ] || exit 1
+              exit 0
+            fi
+          done
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          KEY_FILE="$KEY_DIR/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          mkdir -p "$KEY_DIR"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          (umask 077; printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_FILE")
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_FILE"
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID"
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID")
+          OPCIONES="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$OPCIONES"
+          plutil -insert method -string app-store-connect "$OPCIONES"
+          plutil -insert signingStyle -string automatic "$OPCIONES"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$OPCIONES"
+          plutil -insert uploadSymbols -bool true "$OPCIONES"
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/ios/Aliados.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${AUTH[@]}" archive
+          xcodebuild -exportArchive -archivePath build/ios/Aliados.xcarchive \
+            -exportPath build/ios/ipa -exportOptionsPlist "$OPCIONES" "${AUTH[@]}"
+          if [ "$SUBIR" = true ]; then
+            xcrun altool --upload-app --type ios --file "$(ls build/ios/ipa/*.ipa | head -n 1)" \
+              --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: express-aliados-ipa
+          path: build/ios/ipa/*.ipa
+          retention-days: 7
+          if-no-files-found: ignore

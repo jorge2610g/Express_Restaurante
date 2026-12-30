@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-// Sonido de pedido nuevo en Android (en la web lo toca el navegador). Los archivos están en
-// android/app/src/main/res/raw y los trae tool/sincronizar_portal.py.
+// Sonido de pedido nuevo en Android y iPhone (en la web lo toca el navegador). Los archivos están
+// en android/app/src/main/res/raw y en ios/Runner/Sounds; los trae tool/sincronizar_portal.py.
 
 /// Solo el navegador puede bloquear el sonido; en el teléfono siempre se puede.
 final ValueNotifier<bool> restaurantAlarmBlocked = ValueNotifier(false);
@@ -32,6 +32,11 @@ void restaurantAlarmStop() {
   _waiting = null;
   _call('stop');
 }
+
+/// Solo iPhone: deja listo el sonido del aviso de pedido nuevo con la app cerrada.
+/// Con `null` el aviso suena como cualquier otro.
+void restaurantAlarmNotificationSound(String? sound) =>
+    _call('avisoSonido', {'sound': ?sound});
 
 void _call(String method, [Map<String, Object>? args]) {
   _channel.invokeMethod<void>(method, args).catchError((_) {});
