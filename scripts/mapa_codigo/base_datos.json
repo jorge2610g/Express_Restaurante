@@ -820,6 +820,9 @@
    "passenger_landing_banners",
    "service_zones"
   ],
+  "admin_lift_wait_suspension_v1": [
+   "passenger_wait_suspensions"
+  ],
   "admin_log_action": [
    "admin_audit_log",
    "admin_users",
@@ -1873,6 +1876,11 @@
    "audit_test_group_members",
    "audit_test_groups"
   ],
+  "admin_wait_suspensions_v1": [
+   "passenger_wait_suspensions",
+   "service_zones",
+   "users"
+  ],
   "admin_wallet_detail_v1": [
    "driver_profiles",
    "users",
@@ -2695,6 +2703,14 @@
    "driver_profiles",
    "service_zones"
   ],
+  "driver_far_cancel_v1": [
+   "passenger_wait_suspensions"
+  ],
+  "driver_far_online_guard_v1": [
+   "passenger_wait_suspensions",
+   "service_zones",
+   "users"
+  ],
   "driver_fixed_on_v1": [
    "driver_work_modes"
   ],
@@ -3264,6 +3280,34 @@
   "face_pilot_reserve_v1": [
    "app_settings",
    "face_pilot_results"
+  ],
+  "far_driver_cancel_notice_v1": [
+   "trips",
+   "users"
+  ],
+  "far_driver_cancel_rule_v1": [
+   "driver_profiles",
+   "passenger_wait_acks",
+   "ride_requests",
+   "trips"
+  ],
+  "far_driver_offer_ack_v1": [
+   "driver_offers",
+   "driver_profiles",
+   "passenger_wait_acks",
+   "ride_requests"
+  ],
+  "far_pickup_ack_v1": [
+   "driver_far_acks",
+   "driver_profiles",
+   "ride_requests"
+  ],
+  "far_pickup_cancel_notice_v1": [
+   "trips"
+  ],
+  "far_pickup_cancel_rule_v1": [
+   "driver_far_acks",
+   "trips"
   ],
   "fare_rounding_increment": [
    "fare_rounding_currency_policies"
@@ -4566,6 +4610,9 @@
    "driver_zone_extra_slots",
    "service_zones"
   ],
+  "my_far_pickup_suspension_v1": [
+   "passenger_wait_suspensions"
+  ],
   "my_identity_verification_status": [
    "identity_verifications"
   ],
@@ -4592,6 +4639,12 @@
    "driver_document_requirements",
    "driver_documents",
    "socure_docv_checks"
+  ],
+  "my_wait_suspension_v1": [
+   "delivery_requests",
+   "marketplace_orders",
+   "ride_requests",
+   "trips"
   ],
   "nearby_online_driver_markers": [
    "audit_test_group_members",
@@ -4938,6 +4991,15 @@
    "passenger_verification_documents",
    "passenger_verification_settings",
    "users"
+  ],
+  "passenger_wait_block_v1": [
+   "passenger_wait_suspensions"
+  ],
+  "passenger_wait_cancel_v1": [
+   "passenger_wait_suspensions"
+  ],
+  "passenger_wait_occurrence_v1": [
+   "passenger_wait_suspensions"
   ],
   "passenger_wallet_balance_v1": [
    "service_zones"
@@ -5835,6 +5897,12 @@
    "benefit_user_coupons",
    "service_zones",
    "trips"
+  ],
+  "wait_block_v1": [
+   "passenger_wait_suspensions"
+  ],
+  "wait_occurrence_v1": [
+   "passenger_wait_suspensions"
   ],
   "wallet_balance_guard": [
    "service_zones"
