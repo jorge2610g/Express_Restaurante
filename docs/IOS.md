@@ -34,8 +34,7 @@ superior). A diferencia de Express, aquí no se regenera en CI: se edita en el r
 
 - Sin los cambios de la función `merchant-push` (bloque `apns` y `client_config=ios`, en Expressdelivery)
   no llegan avisos al iPhone.
-- El botón de impresora sigue mostrando la vista pensada para la web: falta el cambio en las pantallas
-  compartidas (solo impresora de red en iPhone).
+- Impresora: solo de red (Wi-Fi o cable); Bluetooth y USB son solo de Android.
 - El aviso con la app cerrada suena una vez (unos 9 segundos), no se repite, y el silencio del iPhone lo
   calla. La alarma con la app abierta sí suena en silencio, pero al volumen que tenga el teléfono.
 - Nada de esto se ha probado en un iPhone.
