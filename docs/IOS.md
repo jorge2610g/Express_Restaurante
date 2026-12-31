@@ -24,6 +24,9 @@ superior). A diferencia de Express, aquí no se regenera en CI: se edita en el r
   (`.github/workflows/build-ios.yml`).
 - A mano: «Run workflow» firma y deja el IPA si están los secretos; `subir_testflight` solo con orden
   del propietario.
+- La firma la prepara `tool/ios/preparar_firma.py` (igual al de Expressdelivery): crea el perfil de App
+  Store en cada build y lo aplica solo a la app. Necesita además `IOS_DISTRIBUTION_CERT_BASE64` y
+  `IOS_DISTRIBUTION_CERT_PASSWORD` (certificado en `.p12` 3DES/SHA1; vence el 2027-12-31).
 - En un Mac: `flutter pub get && bash tool/firebase_config.sh ios && flutter build ios --release --dart-define-from-file=ios/Flutter/firebase_ios.json`.
 
 ## Pasos del propietario (con la cuenta de Apple activa)
@@ -39,8 +42,6 @@ superior). A diferencia de Express, aquí no se regenera en CI: se edita en el r
 
 ## Pendiente y límites
 
-- Sin los cambios de la función `merchant-push` (bloque `apns` y `client_config=ios`, en Expressdelivery)
-  no llegan avisos al iPhone.
 - Impresora: solo de red (Wi-Fi o cable); Bluetooth y USB son solo de Android.
 - El aviso con la app cerrada suena una vez (unos 9 segundos), no se repite, y el silencio del iPhone lo
   calla. La alarma con la app abierta sí suena en silencio, pero al volumen que tenga el teléfono.
