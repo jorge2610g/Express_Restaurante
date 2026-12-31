@@ -1,1 +1,1 @@
-{ "accion": "aab", "motivo": "Versión 2.0.13+2013 para la prueba interna de Google Play", "notas": "El estado del pago de cada pedido se lee siempre en español: por aceptar, pagado, reembolsado. Mejoras al cerrar la sesión." }
+{ "accion": "aab", "motivo": "Versión 2.0.14+2014 para la prueba interna de Google Play", "notas": "Ahora puedes eliminar tu cuenta desde la app: menú, Eliminar mi cuenta. Antes de borrarla te avisa si tienes pedidos, envíos o cobros pendientes." }
