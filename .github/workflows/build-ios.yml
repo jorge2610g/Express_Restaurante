@@ -70,6 +70,7 @@ jobs:
             --dart-define-from-file=ios/Flutter/firebase_ios.json ${ARGS[@]+"${ARGS[@]}"}
       - name: Archivar, exportar y subir
         env:
+          BUNDLE_ID: com.expressdelivery.restaurante
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
@@ -87,42 +88,17 @@ jobs:
             fi
           done
 
-          # Import distribution certificate into keychain
-          KEYCHAIN="build.keychain"
-          KEYCHAIN_PASS="ci_temp_password"
-          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
-          security default-keychain -s "$KEYCHAIN"
-          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
-          security set-keychain-settings -t 3600 -u "$KEYCHAIN"
-          echo "$IOS_DISTRIBUTION_CERT_BASE64" | tr -d '[:space:]' | base64 --decode > /tmp/cert.p12
-          echo "p12 size: $(wc -c < /tmp/cert.p12) bytes"
-          security import /tmp/cert.p12 -k "$KEYCHAIN" -P "$IOS_DISTRIBUTION_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN"
-          rm -f /tmp/cert.p12
-
-          KEY_DIR="$HOME/.appstoreconnect/private_keys"
-          KEY_FILE="$KEY_DIR/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
-          mkdir -p "$KEY_DIR"
-          trap 'rm -f "$KEY_FILE"' EXIT
-          (umask 077; printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_FILE")
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_FILE"
-            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID"
-            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID")
-          OPCIONES="$RUNNER_TEMP/ExportOptions.plist"
-          plutil -create xml1 "$OPCIONES"
-          plutil -insert method -string app-store-connect "$OPCIONES"
-          plutil -insert signingStyle -string automatic "$OPCIONES"
-          plutil -insert teamID -string "$APPLE_TEAM_ID" "$OPCIONES"
-          plutil -insert uploadSymbols -bool true "$OPCIONES"
+          python3 tool/ios/preparar_firma.py
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
             -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath build/ios/Aliados.xcarchive \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            "${AUTH[@]}" archive
+            -archivePath build/ios/Aliados.xcarchive archive
           xcodebuild -exportArchive -archivePath build/ios/Aliados.xcarchive \
-            -exportPath build/ios/ipa -exportOptionsPlist "$OPCIONES" "${AUTH[@]}"
+            -exportPath build/ios/ipa -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
           if [ "$SUBIR" = true ]; then
+            KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+            trap 'rm -f "$KEY_FILE"' EXIT
+            mkdir -p "$(dirname "$KEY_FILE")"
+            (umask 077; printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_FILE")
             xcrun altool --upload-app --type ios --file "$(ls build/ios/ipa/*.ipa | head -n 1)" \
               --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
           fi
