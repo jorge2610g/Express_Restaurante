@@ -11,6 +11,13 @@ superior). A diferencia de Express, aquí no se regenera en CI: se edita en el r
 - Avisos: el servidor manda el aviso ya armado; la app no arma otro en segundo plano. El sonido
   del pedido nuevo es `pedido_aviso.caf`, que la app copia en `Library/Sounds` según el elegido.
 
+## Eliminar la cuenta (exigencia de Apple)
+
+- Hecho: con la sesión abierta, menú → «Eliminar mi cuenta» borra la cuenta desde la app (Edge
+  `merchant-account-delete`, en `jorge2610g/Expressdelivery`).
+- Pendiente, cuando exista la cuenta de Apple: revocar el token de «Iniciar sesión con Apple» al
+  borrar la cuenta.
+
 ## Cómo compilar
 
 - Cada PR que toca `ios/`, `pubspec.*` o el workflow compila en macOS sin firma

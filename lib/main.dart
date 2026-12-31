@@ -471,6 +471,14 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
     ExpressRuntimeChannel.resetForSignedOutUser();
   }
 
+  /// La cuenta ya no existe: se borra además el aviso push guardado en el teléfono.
+  Future<void> _accountDeleted() async {
+    try {
+      await restaurantPushForget();
+    } catch (_) {}
+    await _logout();
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
     future: accessFuture,
@@ -532,6 +540,7 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
           service: service,
           access: access,
           onLogout: _logout,
+          onAccountDeleted: _accountDeleted,
         );
       }
       // Rechazada: la sesión ya se cerró y la pantalla de acceso muestra el motivo.
@@ -578,6 +587,8 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
                         'El panel se habilitará cuando Admin lo apruebe.',
                         textAlign: TextAlign.center,
                       ),
+                      const SizedBox(height: 8),
+                      MerchantDeleteAccountButton(onDeleted: _accountDeleted),
                     ],
                   ),
                 ),
@@ -595,6 +606,7 @@ class _RestaurantDashboardGateState extends State<_RestaurantDashboardGate> {
         ),
         body: RestaurantApplicationPage(
           previous: application.isEmpty ? null : application,
+          footer: MerchantDeleteAccountButton(onDeleted: _accountDeleted),
         ),
       );
     },
