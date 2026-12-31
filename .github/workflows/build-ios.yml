@@ -102,7 +102,7 @@ jobs:
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/ios/Aliados.xcarchive \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
             "${AUTH[@]}" archive
           xcodebuild -exportArchive -archivePath build/ios/Aliados.xcarchive \
             -exportPath build/ios/ipa -exportOptionsPlist "$OPCIONES" "${AUTH[@]}"
